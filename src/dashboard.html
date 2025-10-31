@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - My Sample Project</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .dashboard-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .export-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .export-btn:hover {
+            background-color: #45a049;
+        }
+        .dashboard-data {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .dashboard-data th, .dashboard-data td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        .dashboard-data th {
+            background-color: #f8f9fa;
+        }
+        .loading {
+            display: none;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Dashboard</h1>
+            <button id="exportBtn" class="export-btn" onclick="exportToCSV()">
+                <span>Export to CSV</span>
+                <span id="loading" class="loading">Loading...</span>
+            </button>
+        </div>
+        
+        <table class="dashboard-data" id="dashboardTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>Project Alpha</td>
+                    <td>Active</td>
+                    <td>2024-01-15</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Project Beta</td>
+                    <td>Pending</td>
+                    <td>2024-01-14</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Project Gamma</td>
+                    <td>Completed</td>
+                    <td>2024-01-13</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function exportToCSV() {
+            const button = document.getElementById('exportBtn');
+            const loading = document.getElementById('loading');
+            
+            // Show loading state
+            loading.style.display = 'inline';
+            button.disabled = true;
+
+            try {
+                const table = document.getElementById('dashboardTable');
+                let csv = [];
+                
+                // Get headers
+                const headers = [];
+                const headerCells = table.querySelectorAll('thead th');
+                headerCells.forEach(cell => headers.push('"' + cell.textContent.trim() + '"'));
+                csv.push(headers.join(','));
+
+                // Get data rows
+                const rows = table.querySelectorAll('tbody tr');
+                rows.forEach(row => {
+                    const rowData = [];
+                    row.querySelectorAll('td').forEach(cell => {
+                        rowData.push('"' + cell.textContent.trim() + '"');
+                    });
+                    csv.push(rowData.join(','));
+                });
+
+                // Create and download CSV file
+                const csvContent = csv.join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'dashboard_data.csv');
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (error) {
+                console.error('Error exporting CSV:', error);
+                alert('Failed to export CSV. Please try again.');
+            } finally {
+                // Reset button state
+                loading.style.display = 'none';
+                button.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
